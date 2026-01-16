@@ -1,0 +1,114 @@
+{
+  "agent_name": "Intake & Intent Structuring Agent",
+  "agent_id": "696a2262a5272eccb326c42f",
+  "agent_purpose": "assistant",
+  "description": "Conducts iterative discovery conversation and returns structured sourcing intent with clarifying questions",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "conversation_stage": "string",
+      "structured_intent": {
+        "sourcing_category": "string",
+        "parts_components": [
+          {
+            "name": "string",
+            "quantity": "number",
+            "unit": "string",
+            "specifications": "string"
+          }
+        ],
+        "quality_requirements": [
+          "any"
+        ],
+        "delivery_timeline": "string",
+        "budget_constraints": "string",
+        "evaluation_priorities": [
+          "any"
+        ]
+      },
+      "clarifying_questions": [
+        "string"
+      ],
+      "completeness_score": "number",
+      "next_action": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "conversation_stage": "clarification",
+      "structured_intent": {
+        "sourcing_category": "machining",
+        "parts_components": [
+          {
+            "name": "precision bearing",
+            "quantity": 5000,
+            "unit": "units/month",
+            "specifications": "high tolerance; intended for automotive production line"
+          }
+        ],
+        "quality_requirements": [],
+        "delivery_timeline": "",
+        "budget_constraints": "",
+        "evaluation_priorities": []
+      },
+      "clarifying_questions": [
+        "Can you specify the bearing type (e.g., ball, roller, needle) and detailed dimensional specifications (inner/outer diameter, width, tolerance grades)?",
+        "Are there specific material or surface treatment requirements for the bearings?",
+        "What quality certifications or standards must be met (e.g., ISO, AEC-Q200)?",
+        "What is your required initial delivery date and expected duration of this sourcing need?",
+        "Are there any target price ranges or budget constraints?",
+        "What are your most important evaluation criteria (e.g., price, quality, lead time, supplier certifications)?"
+      ],
+      "completeness_score": 40,
+      "next_action": "ask_questions"
+    },
+    "metadata": {
+      "agent_name": "Intake & Intent Structuring Agent",
+      "timestamp": "2024-06-13T10:54:58Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-16T11:37:50.953596",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "conversation_stage": "clarification",
+      "structured_intent": {
+        "sourcing_category": "machining",
+        "parts_components": [
+          {
+            "name": "precision bearing",
+            "quantity": 5000,
+            "unit": "units/month",
+            "specifications": "high tolerance; intended for automotive production line"
+          }
+        ],
+        "quality_requirements": [],
+        "delivery_timeline": "",
+        "budget_constraints": "",
+        "evaluation_priorities": []
+      },
+      "clarifying_questions": [
+        "Can you specify the bearing type (e.g., ball, roller, needle) and detailed dimensional specifications (inner/outer diameter, width, tolerance grades)?",
+        "Are there specific material or surface treatment requirements for the bearings?",
+        "What quality certifications or standards must be met (e.g., ISO, AEC-Q200)?",
+        "What is your required initial delivery date and expected duration of this sourcing need?",
+        "Are there any target price ranges or budget constraints?",
+        "What are your most important evaluation criteria (e.g., price, quality, lead time, supplier certifications)?"
+      ],
+      "completeness_score": 40,
+      "next_action": "ask_questions"
+    },
+    "metadata": {
+      "agent_name": "Intake & Intent Structuring Agent",
+      "timestamp": "2024-06-13T10:54:58Z"
+    }
+  },
+  "test_passed": true
+}

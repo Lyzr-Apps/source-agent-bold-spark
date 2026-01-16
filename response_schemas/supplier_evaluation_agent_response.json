@@ -1,0 +1,238 @@
+{
+  "agent_name": "Supplier Evaluation Agent",
+  "agent_id": "696a227f9ea90559bbf3e6fc",
+  "agent_purpose": "analyzer",
+  "description": "Evaluates supplier bids and returns ranked suppliers with scores, sensitivity analysis, and recommendations",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "ranked_suppliers": [
+        {
+          "rank": "number",
+          "supplier_name": "string",
+          "total_score": "number",
+          "score_breakdown": {
+            "price": "number",
+            "quality": "number",
+            "delivery": "number",
+            "technical": "number",
+            "experience": "number"
+          },
+          "pricing_summary": "string",
+          "strengths": [
+            "string"
+          ],
+          "weaknesses": [
+            "string"
+          ],
+          "compliance_status": "string"
+        }
+      ],
+      "sensitivity_analysis": {
+        "price_weight_impact": "string",
+        "quality_weight_impact": "string",
+        "key_trade_offs": [
+          "string"
+        ]
+      },
+      "recommendations": [
+        "string"
+      ],
+      "missing_information": [
+        "any"
+      ]
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "ranked_suppliers": [
+        {
+          "rank": 1,
+          "supplier_name": "Supplier C",
+          "total_score": 91,
+          "score_breakdown": {
+            "price": 70,
+            "quality": 100,
+            "delivery": 100,
+            "technical": 95,
+            "experience": 100
+          },
+          "pricing_summary": "Highest price ($18/unit), but offers superior quality certifications (ISO 9001 + TS16949) and fastest lead time (3 weeks).",
+          "strengths": [
+            "Best quality certifications",
+            "Fastest delivery lead time",
+            "Most industry experience"
+          ],
+          "weaknesses": [
+            "Highest per unit price"
+          ],
+          "compliance_status": "compliant"
+        },
+        {
+          "rank": 2,
+          "supplier_name": "Supplier A",
+          "total_score": 86,
+          "score_breakdown": {
+            "price": 83,
+            "quality": 90,
+            "delivery": 80,
+            "technical": 85,
+            "experience": 90
+          },
+          "pricing_summary": "Mid-range price ($15/unit) with ISO 9001 certification, 4-week lead time, and strong experience (15 years).",
+          "strengths": [
+            "Strong experience",
+            "Good delivery and quality balance"
+          ],
+          "weaknesses": [
+            "Higher price than Supplier B",
+            "Lacks advanced certifications"
+          ],
+          "compliance_status": "compliant"
+        },
+        {
+          "rank": 3,
+          "supplier_name": "Supplier B",
+          "total_score": 80,
+          "score_breakdown": {
+            "price": 100,
+            "quality": 90,
+            "delivery": 60,
+            "technical": 80,
+            "experience": 80
+          },
+          "pricing_summary": "Lowest price ($12/unit), ISO 9001 certification, slowest lead time (6 weeks), and 8 years of experience.",
+          "strengths": [
+            "Best price",
+            "Acceptable quality certification"
+          ],
+          "weaknesses": [
+            "Slowest delivery lead time",
+            "Least industry experience"
+          ],
+          "compliance_status": "compliant"
+        }
+      ],
+      "sensitivity_analysis": {
+        "price_weight_impact": "If price weighting is increased, Supplier B benefits the most, potentially overtaking Supplier A or even C depending on the extent, due to the lowest unit price.",
+        "quality_weight_impact": "If quality and certification weighting is prioritized, Supplier C's advanced certifications (ISO 9001 + TS16949) further solidify its lead.",
+        "key_trade_offs": [
+          "Supplier C demands a price premium for best-in-class quality and fast delivery.",
+          "Supplier B is optimal for cost savings but at the expense of longer delivery time and less experience.",
+          "Supplier A offers a middle ground, balancing price, delivery, and experience."
+        ]
+      },
+      "recommendations": [
+        "Choose Supplier C if quality, speed, and long-term experience are top priorities.",
+        "Select Supplier B if price outweighs all other factors and longer lead time is acceptable.",
+        "Supplier A is best for a balanced approach between cost, quality, and delivery."
+      ],
+      "missing_information": []
+    },
+    "metadata": {
+      "agent_name": "Supplier Evaluation Agent",
+      "timestamp": "2024-06-20T20:09:31Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-16T11:39:33.012974",
+  "test_message_used": "Analyze this sample data for testing",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "ranked_suppliers": [
+        {
+          "rank": 1,
+          "supplier_name": "Supplier C",
+          "total_score": 91,
+          "score_breakdown": {
+            "price": 70,
+            "quality": 100,
+            "delivery": 100,
+            "technical": 95,
+            "experience": 100
+          },
+          "pricing_summary": "Highest price ($18/unit), but offers superior quality certifications (ISO 9001 + TS16949) and fastest lead time (3 weeks).",
+          "strengths": [
+            "Best quality certifications",
+            "Fastest delivery lead time",
+            "Most industry experience"
+          ],
+          "weaknesses": [
+            "Highest per unit price"
+          ],
+          "compliance_status": "compliant"
+        },
+        {
+          "rank": 2,
+          "supplier_name": "Supplier A",
+          "total_score": 86,
+          "score_breakdown": {
+            "price": 83,
+            "quality": 90,
+            "delivery": 80,
+            "technical": 85,
+            "experience": 90
+          },
+          "pricing_summary": "Mid-range price ($15/unit) with ISO 9001 certification, 4-week lead time, and strong experience (15 years).",
+          "strengths": [
+            "Strong experience",
+            "Good delivery and quality balance"
+          ],
+          "weaknesses": [
+            "Higher price than Supplier B",
+            "Lacks advanced certifications"
+          ],
+          "compliance_status": "compliant"
+        },
+        {
+          "rank": 3,
+          "supplier_name": "Supplier B",
+          "total_score": 80,
+          "score_breakdown": {
+            "price": 100,
+            "quality": 90,
+            "delivery": 60,
+            "technical": 80,
+            "experience": 80
+          },
+          "pricing_summary": "Lowest price ($12/unit), ISO 9001 certification, slowest lead time (6 weeks), and 8 years of experience.",
+          "strengths": [
+            "Best price",
+            "Acceptable quality certification"
+          ],
+          "weaknesses": [
+            "Slowest delivery lead time",
+            "Least industry experience"
+          ],
+          "compliance_status": "compliant"
+        }
+      ],
+      "sensitivity_analysis": {
+        "price_weight_impact": "If price weighting is increased, Supplier B benefits the most, potentially overtaking Supplier A or even C depending on the extent, due to the lowest unit price.",
+        "quality_weight_impact": "If quality and certification weighting is prioritized, Supplier C's advanced certifications (ISO 9001 + TS16949) further solidify its lead.",
+        "key_trade_offs": [
+          "Supplier C demands a price premium for best-in-class quality and fast delivery.",
+          "Supplier B is optimal for cost savings but at the expense of longer delivery time and less experience.",
+          "Supplier A offers a middle ground, balancing price, delivery, and experience."
+        ]
+      },
+      "recommendations": [
+        "Choose Supplier C if quality, speed, and long-term experience are top priorities.",
+        "Select Supplier B if price outweighs all other factors and longer lead time is acceptable.",
+        "Supplier A is best for a balanced approach between cost, quality, and delivery."
+      ],
+      "missing_information": []
+    },
+    "metadata": {
+      "agent_name": "Supplier Evaluation Agent",
+      "timestamp": "2024-06-20T20:09:31Z"
+    }
+  },
+  "test_passed": true
+}

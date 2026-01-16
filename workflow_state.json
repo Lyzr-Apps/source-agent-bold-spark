@@ -1,0 +1,76 @@
+{
+  "workflow_name": "Manufacturing RFP/RFQ Orchestration Agent System",
+  "created_at": "2026-01-16",
+  "agents": [
+    {
+      "name": "Intake & Intent Structuring Agent",
+      "agent_id": "696a2262a5272eccb326c42f",
+      "type": "Independent",
+      "role": "Sourcing Requirements Discovery Assistant",
+      "trigger": "Start New Sourcing Event on Dashboard",
+      "model": "gpt-4.1",
+      "temperature": 0.5,
+      "top_p": 0.95,
+      "response_schema": "response_schemas/intake_intent_structuring_agent_response.json"
+    },
+    {
+      "name": "RFP Generation Manager",
+      "agent_id": "696a2244a5272eccb326c42b",
+      "type": "Manager",
+      "role": "RFP/RFQ Document Generation Manager",
+      "trigger": "Generate RFP on Intent Confirmation Screen",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "managed_agents": ["696a22279ea90559bbf3e6f5"],
+      "response_schema": "response_schemas/rfp_generation_manager_response.json"
+    },
+    {
+      "name": "Technical Spec Validator Agent",
+      "agent_id": "696a22279ea90559bbf3e6f5",
+      "type": "Sub-Agent",
+      "role": "Technical Specification Validator",
+      "trigger": "Auto (via RFP Generation Manager)",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1,
+      "response_schema": "response_schemas/technical_spec_validator_agent_response.json"
+    },
+    {
+      "name": "Supplier Evaluation Agent",
+      "agent_id": "696a227f9ea90559bbf3e6fc",
+      "type": "Independent",
+      "role": "Supplier Bid Evaluation Specialist",
+      "trigger": "Evaluate Bids on Bid Collection Screen",
+      "model": "gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1,
+      "response_schema": "response_schemas/supplier_evaluation_agent_response.json"
+    },
+    {
+      "name": "Governance & Memory Agent",
+      "agent_id": "696a229e9ea90559bbf3e700",
+      "type": "Independent",
+      "role": "Procurement Governance & Institutional Memory Specialist",
+      "trigger": "Generate Award Package on Shortlist Confirmation Screen",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "integrations": ["Outlook (OUTLOOK_OUTLOOK_SEND_EMAIL)"],
+      "response_schema": "response_schemas/governance_memory_agent_response.json"
+    }
+  ],
+  "workflow_structure": {
+    "nodes": 7,
+    "edges": 6,
+    "entry_point": "Intake & Intent Structuring Agent",
+    "manager_subagent_pairs": [
+      {
+        "manager": "RFP Generation Manager (696a2244a5272eccb326c42b)",
+        "subagents": ["Technical Spec Validator Agent (696a22279ea90559bbf3e6f5)"]
+      }
+    ]
+  },
+  "status": "complete",
+  "total_agents": 5
+}

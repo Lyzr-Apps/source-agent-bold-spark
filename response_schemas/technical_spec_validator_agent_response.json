@@ -1,0 +1,166 @@
+{
+  "agent_name": "Technical Spec Validator Agent",
+  "agent_id": "696a22279ea90559bbf3e6f5",
+  "agent_purpose": "analyzer",
+  "description": "Validates technical specifications and returns validation results with issues, standards compliance, and improvement recommendations",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "validation_status": "string",
+      "issues_found": [
+        {
+          "severity": "string",
+          "category": "string",
+          "description": "string",
+          "suggestion": "string"
+        }
+      ],
+      "compliant_standards": [
+        "any"
+      ],
+      "missing_standards": [
+        "string"
+      ],
+      "improvement_recommendations": [
+        "string"
+      ],
+      "feasibility_assessment": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "validation_status": "passed_with_warnings",
+      "issues_found": [
+        {
+          "severity": "warning",
+          "category": "Material Specification",
+          "description": "Material specified only as 'chrome steel', but does not include grade (e.g., AISI 52100) or required certifications.",
+          "suggestion": "Specify the exact material grade and any required standards (e.g., AISI 52100, DIN 100Cr6) and certificates (e.g., material test certificate per EN 10204 3.1)."
+        },
+        {
+          "severity": "warning",
+          "category": "Tolerance Specification",
+          "description": "General tolerance of +/- 0.001mm is extremely tight for all bearing dimensions (OD, ID, width, roundness, etc.) and may not be realistic or manufacturable for all features.",
+          "suggestion": "Clarify which specific dimensions require this tolerance and consider if it's technically and economically feasible\u2014reference ISO 492 for bearing tolerances."
+        },
+        {
+          "severity": "warning",
+          "category": "Surface Finish",
+          "description": "Surface finish requirements (Ra, Rz) are not specified, which is critical for bearing performance and lifespan.",
+          "suggestion": "Specify surface finish for raceways and rolling elements, e.g., Ra \u2264 0.2 \u00b5m per ISO 1302."
+        },
+        {
+          "severity": "info",
+          "category": "Quality and Testing Standards",
+          "description": "Quality standards and testing protocols (e.g., ISO 9001, ISO/TS 16949, bearing noise/vibration test methods) are not specified.",
+          "suggestion": "State required quality assurance and testing standards, such as ISO/TS 16949 (automotive) and ISO 15243 (bearing failure analysis)."
+        },
+        {
+          "severity": "info",
+          "category": "Manufacturing Process",
+          "description": "Manufacturing process steps (e.g., heat treatment, surface hardening, precision grinding) are not detailed.",
+          "suggestion": "Include process requirements if specific steps are critical to application performance."
+        },
+        {
+          "severity": "info",
+          "category": "Documentation",
+          "description": "No mention of required documentation, traceability, or compliance certification.",
+          "suggestion": "Specify documentation needs, e.g., certificates of conformance, inspection reports, and traceability."
+        }
+      ],
+      "compliant_standards": [],
+      "missing_standards": [
+        "ISO 492 (Rolling Bearings - Tolerances)",
+        "AISI/SAE or DIN for steel grade",
+        "EN 10204 (Material certifications)",
+        "ISO 1302 (Surface Texture)"
+      ],
+      "improvement_recommendations": [
+        "Specify exact chrome steel grade (e.g., AISI 52100 or DIN 100Cr6) and certification requirements.",
+        "Clarify which bearing dimensions the +/- 0.001mm tolerance applies to, and revise tolerances where needed per ISO 492.",
+        "Include explicit surface finish requirements for all functional surfaces.",
+        "Include relevant testing and quality standards, such as ISO/TS 16949 and noise/vibration test methods.",
+        "State any required manufacturing processes, heat treatment, or surface hardening if applicable.",
+        "List all required documentation and certificates to ensure traceability and compliance."
+      ],
+      "feasibility_assessment": "Specification of +/- 0.001mm on all features may not be practicable or manufacturable at typical automotive production scales. Material, quality, and surface finish details are insufficient to ensure compliance with automotive industry requirements. The specification lacks references to industry accepted standards for bearings."
+    },
+    "metadata": {
+      "agent_name": "Technical Spec Validator Agent",
+      "timestamp": "2024-06-11T15:57:23Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-16T11:39:21.351149",
+  "test_message_used": "Analyze this sample data for testing",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "validation_status": "passed_with_warnings",
+      "issues_found": [
+        {
+          "severity": "warning",
+          "category": "Material Specification",
+          "description": "Material specified only as 'chrome steel', but does not include grade (e.g., AISI 52100) or required certifications.",
+          "suggestion": "Specify the exact material grade and any required standards (e.g., AISI 52100, DIN 100Cr6) and certificates (e.g., material test certificate per EN 10204 3.1)."
+        },
+        {
+          "severity": "warning",
+          "category": "Tolerance Specification",
+          "description": "General tolerance of +/- 0.001mm is extremely tight for all bearing dimensions (OD, ID, width, roundness, etc.) and may not be realistic or manufacturable for all features.",
+          "suggestion": "Clarify which specific dimensions require this tolerance and consider if it's technically and economically feasible\u2014reference ISO 492 for bearing tolerances."
+        },
+        {
+          "severity": "warning",
+          "category": "Surface Finish",
+          "description": "Surface finish requirements (Ra, Rz) are not specified, which is critical for bearing performance and lifespan.",
+          "suggestion": "Specify surface finish for raceways and rolling elements, e.g., Ra \u2264 0.2 \u00b5m per ISO 1302."
+        },
+        {
+          "severity": "info",
+          "category": "Quality and Testing Standards",
+          "description": "Quality standards and testing protocols (e.g., ISO 9001, ISO/TS 16949, bearing noise/vibration test methods) are not specified.",
+          "suggestion": "State required quality assurance and testing standards, such as ISO/TS 16949 (automotive) and ISO 15243 (bearing failure analysis)."
+        },
+        {
+          "severity": "info",
+          "category": "Manufacturing Process",
+          "description": "Manufacturing process steps (e.g., heat treatment, surface hardening, precision grinding) are not detailed.",
+          "suggestion": "Include process requirements if specific steps are critical to application performance."
+        },
+        {
+          "severity": "info",
+          "category": "Documentation",
+          "description": "No mention of required documentation, traceability, or compliance certification.",
+          "suggestion": "Specify documentation needs, e.g., certificates of conformance, inspection reports, and traceability."
+        }
+      ],
+      "compliant_standards": [],
+      "missing_standards": [
+        "ISO 492 (Rolling Bearings - Tolerances)",
+        "AISI/SAE or DIN for steel grade",
+        "EN 10204 (Material certifications)",
+        "ISO 1302 (Surface Texture)"
+      ],
+      "improvement_recommendations": [
+        "Specify exact chrome steel grade (e.g., AISI 52100 or DIN 100Cr6) and certification requirements.",
+        "Clarify which bearing dimensions the +/- 0.001mm tolerance applies to, and revise tolerances where needed per ISO 492.",
+        "Include explicit surface finish requirements for all functional surfaces.",
+        "Include relevant testing and quality standards, such as ISO/TS 16949 and noise/vibration test methods.",
+        "State any required manufacturing processes, heat treatment, or surface hardening if applicable.",
+        "List all required documentation and certificates to ensure traceability and compliance."
+      ],
+      "feasibility_assessment": "Specification of +/- 0.001mm on all features may not be practicable or manufacturable at typical automotive production scales. Material, quality, and surface finish details are insufficient to ensure compliance with automotive industry requirements. The specification lacks references to industry accepted standards for bearings."
+    },
+    "metadata": {
+      "agent_name": "Technical Spec Validator Agent",
+      "timestamp": "2024-06-11T15:57:23Z"
+    }
+  },
+  "test_passed": true
+}

@@ -1,0 +1,45 @@
+{
+  "agent_name": "Intake & Intent Structuring Agent",
+  "agent_id": "696a2262a5272eccb326c42f",
+  "test_message": "I need to source precision bearings for our automotive production line. We need around 5000 units per month with high tolerance specifications.",
+  "expected_purpose": "assistant",
+  "timestamp": "2026-01-16T11:37:50.950664",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "conversation_stage": "clarification",
+      "structured_intent": {
+        "sourcing_category": "machining",
+        "parts_components": [
+          {
+            "name": "precision bearing",
+            "quantity": 5000,
+            "unit": "units/month",
+            "specifications": "high tolerance; intended for automotive production line"
+          }
+        ],
+        "quality_requirements": [],
+        "delivery_timeline": "",
+        "budget_constraints": "",
+        "evaluation_priorities": []
+      },
+      "clarifying_questions": [
+        "Can you specify the bearing type (e.g., ball, roller, needle) and detailed dimensional specifications (inner/outer diameter, width, tolerance grades)?",
+        "Are there specific material or surface treatment requirements for the bearings?",
+        "What quality certifications or standards must be met (e.g., ISO, AEC-Q200)?",
+        "What is your required initial delivery date and expected duration of this sourcing need?",
+        "Are there any target price ranges or budget constraints?",
+        "What are your most important evaluation criteria (e.g., price, quality, lead time, supplier certifications)?"
+      ],
+      "completeness_score": 40,
+      "next_action": "ask_questions"
+    },
+    "metadata": {
+      "agent_name": "Intake & Intent Structuring Agent",
+      "timestamp": "2024-06-13T10:54:58Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"conversation_stage\": \"clarification\",\n    \"structured_intent\": {\n      \"sourcing_category\": \"machining\",\n      \"parts_components\": [\n        {\n          \"name\": \"precision bearing\",\n          \"quantity\": 5000,\n          \"unit\": \"units/month\",\n          \"specifications\": \"high tolerance; intended for automotive production line\"\n        }\n      ],\n      \"quality_requirements\": [],\n      \"delivery_timeline\": \"\",\n      \"budget_constraints\": \"\",\n      \"evaluation_priorities\": []\n    },\n    \"clarifying_questions\": [\n      \"Can you specify the bearing type (e.g., ball, roller, needle) and detailed dimensional specifications (inner/outer diameter, width, tolerance grades)?\",\n      \"Are there specific material or surface treatment requirements for the bearings?\",\n      \"What quality certifications or standards must be met (e.g., ISO, AEC-Q200)?\",\n      \"What is your required initial delivery date and expected duration of this sourcing need?\",\n      \"Are there any target price ranges or budget constraints?\",\n      \"What are your most important evaluation criteria (e.g., price, quality, lead time, supplier certifications)?\"\n    ],\n    \"completeness_score\": 40,\n    \"next_action\": \"ask_questions\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Intake & Intent Structuring Agent\",\n    \"timestamp\": \"2024-06-13T10:54:58Z\"\n  }\n}"
+}

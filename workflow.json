@@ -1,0 +1,154 @@
+{
+  "workflow_name": "Manufacturing RFP/RFQ Orchestration Agent System",
+  "description": "Multi-agent system for managing manufacturing sourcing events from requirement intake through supplier evaluation to award documentation",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "User Input",
+      "nodeCategory": "input",
+      "position": { "x": 50, "y": 200 }
+    },
+    {
+      "id": "intake_agent",
+      "type": "Agent",
+      "label": "Intake & Intent Structuring Agent",
+      "nodeCategory": "agent",
+      "agent_id": "696a2262a5272eccb326c42f",
+      "position": { "x": 250, "y": 200 }
+    },
+    {
+      "id": "rfp_manager",
+      "type": "Agent",
+      "label": "RFP Generation Manager",
+      "nodeCategory": "agent",
+      "agent_id": "696a2244a5272eccb326c42b",
+      "position": { "x": 500, "y": 200 }
+    },
+    {
+      "id": "tech_validator",
+      "type": "Agent",
+      "label": "Technical Spec Validator Agent",
+      "nodeCategory": "agent",
+      "agent_id": "696a22279ea90559bbf3e6f5",
+      "position": { "x": 500, "y": 350 }
+    },
+    {
+      "id": "supplier_eval",
+      "type": "Agent",
+      "label": "Supplier Evaluation Agent",
+      "nodeCategory": "agent",
+      "agent_id": "696a227f9ea90559bbf3e6fc",
+      "position": { "x": 750, "y": 200 }
+    },
+    {
+      "id": "governance_agent",
+      "type": "Agent",
+      "label": "Governance & Memory Agent",
+      "nodeCategory": "agent",
+      "agent_id": "696a229e9ea90559bbf3e700",
+      "position": { "x": 1000, "y": 200 }
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Final Output",
+      "nodeCategory": "end",
+      "position": { "x": 1200, "y": 200 }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "input_node",
+      "target": "intake_agent",
+      "type": "default"
+    },
+    {
+      "id": "e2",
+      "source": "intake_agent",
+      "target": "rfp_manager",
+      "type": "default"
+    },
+    {
+      "id": "e3",
+      "source": "rfp_manager",
+      "target": "tech_validator",
+      "type": "manager_to_subagent"
+    },
+    {
+      "id": "e4",
+      "source": "rfp_manager",
+      "target": "supplier_eval",
+      "type": "default"
+    },
+    {
+      "id": "e5",
+      "source": "supplier_eval",
+      "target": "governance_agent",
+      "type": "default"
+    },
+    {
+      "id": "e6",
+      "source": "governance_agent",
+      "target": "output_node",
+      "type": "default"
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "696a2262a5272eccb326c42f",
+      "name": "Intake & Intent Structuring Agent",
+      "type": "Independent",
+      "description": "Conducts 2-3 round iterative discovery conversation to extract and structure sourcing requirements",
+      "trigger": "Start New Sourcing Event on Dashboard",
+      "model": "OpenAI/gpt-4.1",
+      "temperature": 0.5,
+      "top_p": 0.95
+    },
+    {
+      "agent_id": "696a2244a5272eccb326c42b",
+      "name": "RFP Generation Manager",
+      "type": "Manager",
+      "description": "Coordinates RFP/RFQ document creation by orchestrating technical validation and document assembly",
+      "trigger": "Generate RFP on Intent Confirmation Screen",
+      "model": "OpenAI/gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "managed_agents": ["696a22279ea90559bbf3e6f5"]
+    },
+    {
+      "agent_id": "696a22279ea90559bbf3e6f5",
+      "name": "Technical Spec Validator Agent",
+      "type": "Sub-Agent",
+      "description": "Validates technical specifications against industry standards and manufacturing requirements",
+      "trigger": "Auto (via Manager)",
+      "model": "OpenAI/gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1
+    },
+    {
+      "agent_id": "696a227f9ea90559bbf3e6fc",
+      "name": "Supplier Evaluation Agent",
+      "type": "Independent",
+      "description": "Normalizes heterogeneous supplier submissions and applies scoring framework",
+      "trigger": "Evaluate Bids on Bid Collection Screen",
+      "model": "OpenAI/gpt-4.1",
+      "temperature": 0.2,
+      "top_p": 1
+    },
+    {
+      "agent_id": "696a229e9ea90559bbf3e700",
+      "name": "Governance & Memory Agent",
+      "type": "Independent",
+      "description": "Generates audit-ready documentation and updates institutional memory",
+      "trigger": "Generate Award Package on Shortlist Confirmation Screen",
+      "model": "OpenAI/gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "integrations": ["Outlook"]
+    }
+  ],
+  "created_at": "2026-01-16",
+  "version": "1.0"
+}

@@ -1,0 +1,176 @@
+{
+  "agent_name": "Governance & Memory Agent",
+  "agent_id": "696a229e9ea90559bbf3e700",
+  "agent_purpose": "custom",
+  "description": "Generates award documentation, compliance artifacts, and institutional learnings for procurement governance",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "award_documentation": {
+        "executive_summary": "string",
+        "selected_supplier": "string",
+        "award_justification": "string",
+        "evaluation_summary": "string",
+        "compliance_checklist": [
+          {
+            "requirement": "string",
+            "status": "string",
+            "evidence": "string"
+          }
+        ],
+        "risk_assessment": "string",
+        "contract_value": "string",
+        "award_date": "string"
+      },
+      "institutional_learnings": {
+        "category": "string",
+        "key_insights": [
+          "string"
+        ],
+        "best_practices": [
+          "string"
+        ],
+        "lessons_learned": [
+          "string"
+        ],
+        "recommended_improvements": [
+          "string"
+        ]
+      },
+      "notification_status": "string",
+      "audit_trail_complete": "boolean"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "award_documentation": {
+        "executive_summary": "The award has been granted to Supplier C for the annual supply contract valued at $1,080,000. Supplier C demonstrated a superior balance of technical and operational strengths compared to competitors, including TS16949 quality certification, expedited three-week delivery timelines, and over 20 years of automotive sector experience. These attributes justified selection over lower-priced alternatives.",
+        "selected_supplier": "Supplier C",
+        "award_justification": "Supplier C represents the optimal partner due to its TS16949 quality certification, fastest delivery commitment (3 weeks), and deep automotive industry expertise (20 years), directly aligning with our strategic manufacturing needs. While Supplier C's proposal includes a 20% price premium, these advantages are critical to mitigating supply chain risk and ensuring continuous, high-quality production.",
+        "evaluation_summary": "Evaluation criteria included quality certification (30%), delivery lead time (25%), relevant experience (25%), and price (20%). Supplier C scored the highest overall (88/100), particularly excelling in quality (30/30) and experience (25/25), and achieving full marks in delivery lead time (25/25). Price scored lower (8/20) due to the premium, but was justified by risk-adjusted value.",
+        "compliance_checklist": [
+          {
+            "requirement": "Supplier accreditation (TS16949)",
+            "status": "met",
+            "evidence": "Valid TS16949 certificate submitted and verified."
+          },
+          {
+            "requirement": "Competitive sourcing process",
+            "status": "met",
+            "evidence": "Multi-supplier RFP executed with 3 qualified bidders."
+          },
+          {
+            "requirement": "Conflict of interest disclosure",
+            "status": "met",
+            "evidence": "Disclosure forms completed and reviewed for all evaluators."
+          },
+          {
+            "requirement": "Approval from procurement committee",
+            "status": "met",
+            "evidence": "Formal written approval recorded in procurement minutes dated [AWARD_DATE]."
+          }
+        ],
+        "risk_assessment": "Main risk was the higher price; mitigated through contract SLAs on quality and delivery. Selection reduces risk of supply disruptions, recalls, and compliance failures.",
+        "contract_value": "$1,080,000 per annum",
+        "award_date": "2024-06-15"
+      },
+      "institutional_learnings": {
+        "category": "Automotive Parts Sourcing",
+        "key_insights": [
+          "Quality and delivery standards can justify premium pricing in critical manufacturing categories.",
+          "Suppliers with industry certifications and deep experience deliver reliable outcomes."
+        ],
+        "best_practices": [
+          "Weight criteria heavily towards capabilities that impact production continuity.",
+          "Require proof of certification and lead-time commitments as part of bid submission.",
+          "Document justification for premium awards with explicit trade-off analyses."
+        ],
+        "lessons_learned": [
+          "Price-focused sourcing without risk and quality adjustments is suboptimal.",
+          "Required clear documentation of evaluation tradeoffs for audit readiness."
+        ],
+        "recommended_improvements": [
+          "Standardize premium justification templates for future awards.",
+          "Increase weight assigned to supply chain resilience criteria in future events."
+        ]
+      },
+      "notification_status": "pending",
+      "audit_trail_complete": true
+    },
+    "metadata": {
+      "agent_name": "Governance & Memory Agent",
+      "timestamp": "2024-06-15T00:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-16T11:39:51.995186",
+  "test_message_used": "Provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "award_documentation": {
+        "executive_summary": "The award has been granted to Supplier C for the annual supply contract valued at $1,080,000. Supplier C demonstrated a superior balance of technical and operational strengths compared to competitors, including TS16949 quality certification, expedited three-week delivery timelines, and over 20 years of automotive sector experience. These attributes justified selection over lower-priced alternatives.",
+        "selected_supplier": "Supplier C",
+        "award_justification": "Supplier C represents the optimal partner due to its TS16949 quality certification, fastest delivery commitment (3 weeks), and deep automotive industry expertise (20 years), directly aligning with our strategic manufacturing needs. While Supplier C's proposal includes a 20% price premium, these advantages are critical to mitigating supply chain risk and ensuring continuous, high-quality production.",
+        "evaluation_summary": "Evaluation criteria included quality certification (30%), delivery lead time (25%), relevant experience (25%), and price (20%). Supplier C scored the highest overall (88/100), particularly excelling in quality (30/30) and experience (25/25), and achieving full marks in delivery lead time (25/25). Price scored lower (8/20) due to the premium, but was justified by risk-adjusted value.",
+        "compliance_checklist": [
+          {
+            "requirement": "Supplier accreditation (TS16949)",
+            "status": "met",
+            "evidence": "Valid TS16949 certificate submitted and verified."
+          },
+          {
+            "requirement": "Competitive sourcing process",
+            "status": "met",
+            "evidence": "Multi-supplier RFP executed with 3 qualified bidders."
+          },
+          {
+            "requirement": "Conflict of interest disclosure",
+            "status": "met",
+            "evidence": "Disclosure forms completed and reviewed for all evaluators."
+          },
+          {
+            "requirement": "Approval from procurement committee",
+            "status": "met",
+            "evidence": "Formal written approval recorded in procurement minutes dated [AWARD_DATE]."
+          }
+        ],
+        "risk_assessment": "Main risk was the higher price; mitigated through contract SLAs on quality and delivery. Selection reduces risk of supply disruptions, recalls, and compliance failures.",
+        "contract_value": "$1,080,000 per annum",
+        "award_date": "2024-06-15"
+      },
+      "institutional_learnings": {
+        "category": "Automotive Parts Sourcing",
+        "key_insights": [
+          "Quality and delivery standards can justify premium pricing in critical manufacturing categories.",
+          "Suppliers with industry certifications and deep experience deliver reliable outcomes."
+        ],
+        "best_practices": [
+          "Weight criteria heavily towards capabilities that impact production continuity.",
+          "Require proof of certification and lead-time commitments as part of bid submission.",
+          "Document justification for premium awards with explicit trade-off analyses."
+        ],
+        "lessons_learned": [
+          "Price-focused sourcing without risk and quality adjustments is suboptimal.",
+          "Required clear documentation of evaluation tradeoffs for audit readiness."
+        ],
+        "recommended_improvements": [
+          "Standardize premium justification templates for future awards.",
+          "Increase weight assigned to supply chain resilience criteria in future events."
+        ]
+      },
+      "notification_status": "pending",
+      "audit_trail_complete": true
+    },
+    "metadata": {
+      "agent_name": "Governance & Memory Agent",
+      "timestamp": "2024-06-15T00:00:00Z"
+    }
+  },
+  "test_passed": true
+}
