@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -10,6 +10,7 @@ import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { callAIAgent } from '@/utils/aiAgent'
 import type { NormalizedAgentResponse } from '@/utils/aiAgent'
 import {
@@ -39,7 +40,13 @@ import {
   Shield,
   Clock,
   Target,
-  Briefcase
+  Briefcase,
+  HelpCircle,
+  UserCircle,
+  Eye,
+  Zap,
+  ArrowRight,
+  PlayCircle
 } from 'lucide-react'
 
 // Agent IDs from workflow.json
@@ -215,6 +222,21 @@ interface SourcingEvent {
 
 type Screen = 'dashboard' | 'intent_discovery' | 'rfp_review' | 'bid_collection' | 'award_package'
 
+type UserRole = 'category_manager' | 'strategic_sourcing_manager' | 'procurement_pmo'
+
+interface RoleConfig {
+  id: UserRole
+  name: string
+  description: string
+  permissions: {
+    createEvents: boolean
+    approveRFP: boolean
+    evaluateBids: boolean
+    approveAward: boolean
+    viewAuditDocs: boolean
+  }
+}
+
 // Stage configuration
 const STAGES = [
   { id: 1, name: 'Discovery', icon: MessageSquare, color: '#0d9488' },
@@ -224,7 +246,204 @@ const STAGES = [
   { id: 5, name: 'Award', icon: Award, color: '#0d9488' }
 ]
 
+// Role configurations
+const ROLES: Record<UserRole, RoleConfig> = {
+  category_manager: {
+    id: 'category_manager',
+    name: 'Category Manager',
+    description: 'Create sourcing events, review requirements, approve RFPs',
+    permissions: {
+      createEvents: true,
+      approveRFP: true,
+      evaluateBids: false,
+      approveAward: false,
+      viewAuditDocs: false
+    }
+  },
+  strategic_sourcing_manager: {
+    id: 'strategic_sourcing_manager',
+    name: 'Strategic Sourcing Manager',
+    description: 'Evaluate bids, review rankings, approve awards',
+    permissions: {
+      createEvents: false,
+      approveRFP: false,
+      evaluateBids: true,
+      approveAward: true,
+      viewAuditDocs: false
+    }
+  },
+  procurement_pmo: {
+    id: 'procurement_pmo',
+    name: 'Procurement PMO',
+    description: 'View audit documentation, compliance reports, all events',
+    permissions: {
+      createEvents: false,
+      approveRFP: false,
+      evaluateBids: false,
+      approveAward: false,
+      viewAuditDocs: true
+    }
+  }
+}
+
 // ============= INLINE COMPONENT DEFINITIONS =============
+
+function WelcomeOverlay({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-4xl max-h-[90vh] overflow-auto border-2 border-teal-600 shadow-2xl">
+        <CardHeader className="bg-gradient-to-r from-[#1a365d] to-[#2d5a8f] text-white relative">
+          <Button
+            onClick={onClose}
+            variant="ghost"
+            size="sm"
+            className="absolute top-4 right-4 text-white hover:bg-white/10"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-16 h-16 bg-teal-600 rounded-full flex items-center justify-center">
+              <Zap className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-3xl font-bold">Manufacturing RFP/RFQ Orchestration</CardTitle>
+              <CardDescription className="text-blue-100 text-lg mt-1">
+                AI-Powered Sourcing Event Management
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-8 space-y-8">
+          <div>
+            <h3 className="text-2xl font-bold text-[#1a365d] mb-3">Transform Your Sourcing Process</h3>
+            <p className="text-lg text-gray-700 leading-relaxed">
+              Reduce sourcing cycles from <span className="font-bold text-teal-600">8-16 weeks to just days</span> with
+              AI-powered automation. Our intelligent workflow orchestrates the entire RFP/RFQ process from initial
+              requirements through supplier award.
+            </p>
+          </div>
+
+          <Separator className="bg-gray-300" />
+
+          <div>
+            <h3 className="text-xl font-bold text-[#1a365d] mb-4 flex items-center gap-2">
+              <PlayCircle className="h-6 w-6 text-teal-600" />
+              5-Stage Intelligent Workflow
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              {STAGES.map((stage, index) => {
+                const Icon = stage.icon
+                return (
+                  <div key={stage.id} className="relative">
+                    <Card className="border-2 border-gray-200 hover:border-teal-600 transition-all">
+                      <CardContent className="p-4 text-center">
+                        <div className="w-12 h-12 bg-teal-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Icon className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="font-bold text-sm text-gray-900 mb-1">Stage {stage.id}</div>
+                        <div className="text-sm text-gray-700">{stage.name}</div>
+                      </CardContent>
+                    </Card>
+                    {index < STAGES.length - 1 && (
+                      <div className="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2 z-10">
+                        <ArrowRight className="h-5 w-5 text-teal-600" />
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <Separator className="bg-gray-300" />
+
+          <div>
+            <h3 className="text-xl font-bold text-[#1a365d] mb-4 flex items-center gap-2">
+              <Users className="h-6 w-6 text-teal-600" />
+              Role-Based Access
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {Object.values(ROLES).map((role) => (
+                <Card key={role.id} className="border-2 border-gray-200">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <UserCircle className="h-5 w-5 text-teal-600" />
+                      <h4 className="font-bold text-gray-900">{role.name}</h4>
+                    </div>
+                    <p className="text-sm text-gray-700 leading-relaxed">{role.description}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <Separator className="bg-gray-300" />
+
+          <div className="bg-teal-50 p-6 rounded-lg border-2 border-teal-200">
+            <h3 className="text-xl font-bold text-teal-900 mb-3 flex items-center gap-2">
+              <Zap className="h-6 w-6" />
+              Key Features
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">AI-Powered Intent Discovery</div>
+                  <div className="text-sm text-teal-700">Conversational requirements gathering</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">Automated RFP Generation</div>
+                  <div className="text-sm text-teal-700">Standards-compliant documentation</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">Technical Validation</div>
+                  <div className="text-sm text-teal-700">ISO/ASME/ASTM compliance checks</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">Intelligent Supplier Ranking</div>
+                  <div className="text-sm text-teal-700">Multi-criteria evaluation & sensitivity analysis</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">Governance & Compliance</div>
+                  <div className="text-sm text-teal-700">Complete audit trail & documentation</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <div className="font-semibold text-teal-900">Institutional Learning</div>
+                  <div className="text-sm text-teal-700">Capture insights & best practices</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter className="bg-gray-50 border-t border-gray-200 p-6">
+          <Button
+            onClick={onClose}
+            size="lg"
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white text-lg py-6"
+          >
+            <PlayCircle className="mr-2 h-6 w-6" />
+            Get Started
+          </Button>
+        </CardFooter>
+      </Card>
+    </div>
+  )
+}
 
 function StageProgressStepper({ currentStage }: { currentStage: number }) {
   return (
@@ -363,6 +582,31 @@ export default function Home() {
       completenessScore: 40
     }
   ])
+
+  // Welcome overlay state
+  const [showWelcome, setShowWelcome] = useState(false)
+
+  // User role state
+  const [currentRole, setCurrentRole] = useState<UserRole>('category_manager')
+
+  // Check if first visit
+  useEffect(() => {
+    const hasVisited = localStorage.getItem('rfp_orchestration_visited')
+    if (!hasVisited) {
+      setShowWelcome(true)
+      localStorage.setItem('rfp_orchestration_visited', 'true')
+    }
+  }, [])
+
+  const handleCloseWelcome = () => {
+    setShowWelcome(false)
+  }
+
+  const handleOpenHelp = () => {
+    setShowWelcome(true)
+  }
+
+  const currentRoleConfig = ROLES[currentRole]
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
@@ -550,7 +794,7 @@ export default function Home() {
   }
 
   const handleApproveRFP = () => {
-    if (!activeEvent) return
+    if (!activeEvent || !currentRoleConfig.permissions.approveRFP) return
 
     const updated = {
       ...activeEvent,
@@ -594,7 +838,7 @@ export default function Home() {
   }
 
   const handleGenerateAward = async () => {
-    if (!selectedSupplier || !evalResponse || awardLoading) return
+    if (!selectedSupplier || !evalResponse || awardLoading || !currentRoleConfig.permissions.approveAward) return
 
     const supplier = evalResponse.ranked_suppliers.find(s => s.supplier_name === selectedSupplier)
     if (!supplier) return
@@ -635,19 +879,60 @@ export default function Home() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-[#1a365d] to-[#2d5a8f] text-white py-12">
         <div className="container mx-auto px-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-4xl font-bold mb-2">Manufacturing RFP/RFQ Orchestration</h1>
               <p className="text-lg text-blue-100">AI-powered sourcing event management</p>
             </div>
-            <Button
-              onClick={handleStartNewEvent}
-              size="lg"
-              className="bg-teal-600 hover:bg-teal-700 text-white shadow-lg"
-            >
-              <Plus className="mr-2 h-5 w-5" />
-              Start New Sourcing Event
-            </Button>
+            <div className="flex items-center gap-4">
+              <Button
+                onClick={handleOpenHelp}
+                variant="ghost"
+                size="lg"
+                className="text-white hover:bg-white/10 border border-white/20"
+              >
+                <HelpCircle className="mr-2 h-5 w-5" />
+                Help
+              </Button>
+              {currentRoleConfig.permissions.createEvents && (
+                <Button
+                  onClick={handleStartNewEvent}
+                  size="lg"
+                  className="bg-teal-600 hover:bg-teal-700 text-white shadow-lg"
+                >
+                  <Plus className="mr-2 h-5 w-5" />
+                  Start New Sourcing Event
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">
+            <div className="flex items-center gap-3">
+              <UserCircle className="h-6 w-6 text-white" />
+              <div>
+                <div className="text-sm text-blue-100">Current Role</div>
+                <div className="font-semibold text-white">{currentRoleConfig.name}</div>
+              </div>
+            </div>
+            <Separator orientation="vertical" className="h-12 bg-white/20" />
+            <div className="flex-1">
+              <Label className="text-xs text-blue-100 mb-2 block">Switch Role (Demo)</Label>
+              <Select value={currentRole} onValueChange={(value) => setCurrentRole(value as UserRole)}>
+                <SelectTrigger className="w-64 bg-white/10 border-white/20 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.values(ROLES).map((role) => (
+                    <SelectItem key={role.id} value={role.id}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{role.name}</span>
+                        <span className="text-xs text-gray-500">{role.description}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
       </div>
@@ -1191,13 +1476,25 @@ export default function Home() {
 
                 <Card className="border-teal-200 bg-teal-50">
                   <CardContent className="p-4">
-                    <Button
-                      onClick={handleApproveRFP}
-                      className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-                    >
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Approve & Publish RFP
-                    </Button>
+                    {currentRoleConfig.permissions.approveRFP ? (
+                      <Button
+                        onClick={handleApproveRFP}
+                        className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                      >
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Approve & Publish RFP
+                      </Button>
+                    ) : (
+                      <div className="text-center py-4">
+                        <div className="flex items-center gap-2 text-gray-600 mb-2">
+                          <AlertCircle className="h-5 w-5" />
+                          <span className="font-medium">Permission Required</span>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          Only <strong>Category Managers</strong> can approve RFPs
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </>
@@ -1260,23 +1557,35 @@ export default function Home() {
                       className="min-h-[200px] font-mono text-sm border-gray-300"
                     />
                   </div>
-                  <Button
-                    onClick={handleEvaluateBids}
-                    disabled={evalLoading || !bidInput.trim()}
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-                  >
-                    {evalLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Evaluating Bids...
-                      </>
-                    ) : (
-                      <>
-                        <BarChart className="mr-2 h-4 w-4" />
-                        Evaluate Bids
-                      </>
-                    )}
-                  </Button>
+                  {currentRoleConfig.permissions.evaluateBids ? (
+                    <Button
+                      onClick={handleEvaluateBids}
+                      disabled={evalLoading || !bidInput.trim()}
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                    >
+                      {evalLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Evaluating Bids...
+                        </>
+                      ) : (
+                        <>
+                          <BarChart className="mr-2 h-4 w-4" />
+                          Evaluate Bids
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <div className="text-center py-6 bg-yellow-50 rounded-lg border border-yellow-200">
+                      <div className="flex items-center gap-2 justify-center text-yellow-800 mb-2">
+                        <AlertCircle className="h-5 w-5" />
+                        <span className="font-medium">Permission Required</span>
+                      </div>
+                      <p className="text-sm text-yellow-700">
+                        Only <strong>Strategic Sourcing Managers</strong> can evaluate bids
+                      </p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -1464,23 +1773,35 @@ export default function Home() {
                       <p className="text-sm text-teal-700 mb-4">
                         Selected: <strong>{selectedSupplier}</strong>
                       </p>
-                      <Button
-                        onClick={handleGenerateAward}
-                        disabled={awardLoading}
-                        className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-                      >
-                        {awardLoading ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Generating...
-                          </>
-                        ) : (
-                          <>
-                            <Award className="mr-2 h-4 w-4" />
-                            Generate Award Package
-                          </>
-                        )}
-                      </Button>
+                      {currentRoleConfig.permissions.approveAward ? (
+                        <Button
+                          onClick={handleGenerateAward}
+                          disabled={awardLoading}
+                          className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                        >
+                          {awardLoading ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <Award className="mr-2 h-4 w-4" />
+                              Generate Award Package
+                            </>
+                          )}
+                        </Button>
+                      ) : (
+                        <div className="text-center py-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                          <div className="flex items-center gap-2 justify-center text-yellow-800 mb-2">
+                            <AlertCircle className="h-5 w-5" />
+                            <span className="font-medium">Permission Required</span>
+                          </div>
+                          <p className="text-sm text-yellow-700">
+                            Only <strong>Strategic Sourcing Managers</strong> can approve awards
+                          </p>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )}
@@ -1704,16 +2025,31 @@ export default function Home() {
 
               <Card className="border-gray-200">
                 <CardHeader className="border-b border-gray-200 bg-white">
-                  <CardTitle className="text-lg text-gray-900">Audit Trail</CardTitle>
+                  <CardTitle className="text-lg text-gray-900 flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-teal-600" />
+                    Audit Trail
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4">
-                  <div className="flex items-center gap-3 p-4 bg-green-50 rounded border border-green-200">
-                    <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
-                    <div>
-                      <div className="font-semibold text-green-900">Complete</div>
-                      <div className="text-sm text-green-700">All audit documentation captured</div>
+                  {currentRoleConfig.permissions.viewAuditDocs ? (
+                    <div className="flex items-center gap-3 p-4 bg-green-50 rounded border border-green-200">
+                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
+                      <div>
+                        <div className="font-semibold text-green-900">Complete</div>
+                        <div className="text-sm text-green-700">All audit documentation captured</div>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="text-center py-4 bg-yellow-50 rounded border border-yellow-200">
+                      <div className="flex items-center gap-2 justify-center text-yellow-800 mb-2">
+                        <Eye className="h-5 w-5" />
+                        <span className="font-medium">Restricted Access</span>
+                      </div>
+                      <p className="text-sm text-yellow-700">
+                        Only <strong>Procurement PMO</strong> can view audit documentation
+                      </p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -1745,6 +2081,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {showWelcome && <WelcomeOverlay onClose={handleCloseWelcome} />}
       {currentScreen === 'dashboard' && renderDashboard()}
       {currentScreen === 'intent_discovery' && renderIntentDiscovery()}
       {currentScreen === 'rfp_review' && renderRFPReview()}
