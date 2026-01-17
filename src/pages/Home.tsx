@@ -46,7 +46,12 @@ import {
   Eye,
   Zap,
   ArrowRight,
-  PlayCircle
+  PlayCircle,
+  Mail,
+  ExternalLink,
+  Copy,
+  Info,
+  Phone
 } from 'lucide-react'
 
 // Agent IDs from workflow.json
@@ -135,7 +140,22 @@ const SAMPLE_RFP_RESPONSE: RFPResponse = {
       }
     ],
     terms_and_conditions: "1. All prices to be quoted DDP (Delivered Duty Paid) to buyer's facility.\n2. Payment terms: Net 60 days from receipt of goods and complete documentation.\n3. Supplier must comply with all relevant international and local regulatory, quality, and safety requirements.\n4. Supplier to maintain traceability of all components for a minimum of 10 years.\n5. Any deviations from requirements must be approved in writing by the buyer.\n6. Right to audit: Buyer reserves the right to audit supplier's quality and production systems.\n7. Intellectual property and confidentiality clauses as applicable.",
-    submission_deadline: "2026-03-15T17:00:00Z"
+    submission_deadline: "2026-03-15T17:00:00Z",
+    submission_instructions: {
+      portal_url: "https://procurement.yourcompany.com/rfp/RFP-2026-001",
+      email_fallback: "rfp-submissions@yourcompany.com",
+      required_documents: [
+        "Technical Compliance Statement",
+        "Detailed Pricing Breakdown",
+        "Quality Certifications (ISO 9001, IATF 16949)",
+        "Company References",
+        "Delivery Schedule Commitment"
+      ],
+      accepted_formats: ["PDF", "Excel (.xlsx)", "Word (.docx)"],
+      contact_person: "Sarah Mitchell, Category Manager",
+      contact_email: "s.mitchell@yourcompany.com",
+      contact_phone: "+1 (555) 123-4567"
+    }
   },
   validation_summary: "Technical specifications validated and comply with industry standards. All required elements present.",
   compliance_checklist: [
@@ -442,6 +462,16 @@ interface ComplianceCheckItem {
   status: string
 }
 
+interface SubmissionInstructions {
+  portal_url: string
+  email_fallback: string
+  required_documents: string[]
+  accepted_formats: string[]
+  contact_person: string
+  contact_email: string
+  contact_phone: string
+}
+
 interface RFPDocument {
   executive_summary: string
   scope_of_work: string
@@ -450,6 +480,7 @@ interface RFPDocument {
   evaluation_criteria: EvaluationCriterion[]
   terms_and_conditions: string
   submission_deadline: string
+  submission_instructions?: SubmissionInstructions
 }
 
 interface RFPResponse {
@@ -973,6 +1004,11 @@ export default function Home() {
   // Sample data state - track which data is sample vs real
   const [usingSampleData, setUsingSampleData] = useState(false)
 
+  // RFP publication state
+  const [rfpPublished, setRfpPublished] = useState(false)
+  const [showPublishSuccess, setShowPublishSuccess] = useState(false)
+  const [copiedPortalUrl, setCopiedPortalUrl] = useState(false)
+
   // ============= SAMPLE DATA HANDLERS =============
 
   const handleLoadSampleIntent = () => {
@@ -1237,6 +1273,9 @@ export default function Home() {
   const handleApproveRFP = () => {
     if (!activeEvent || !currentRoleConfig.permissions.approveRFP) return
 
+    setRfpPublished(true)
+    setShowPublishSuccess(true)
+
     const updated = {
       ...activeEvent,
       status: 'bid_collection' as const,
@@ -1246,6 +1285,13 @@ export default function Home() {
     setActiveEvent(updated)
     setEvents(prev => prev.map(e => e.id === updated.id ? updated : e))
     setCurrentScreen('bid_collection')
+  }
+
+  const handleCopyPortalUrl = () => {
+    const portalUrl = rfpResponse?.rfp_document.submission_instructions?.portal_url || ''
+    navigator.clipboard.writeText(portalUrl)
+    setCopiedPortalUrl(true)
+    setTimeout(() => setCopiedPortalUrl(false), 2000)
   }
 
   const handleEvaluateBids = async () => {
@@ -1763,6 +1809,121 @@ export default function Home() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
+            {rfpResponse?.rfp_document.submission_instructions && (
+              <Card className="border-2 border-teal-600 bg-gradient-to-r from-teal-50 to-blue-50">
+                <CardHeader className="border-b border-teal-200 bg-white/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center">
+                      <Upload className="h-5 w-5 text-white" />
+                    </div>
+                    <CardTitle className="text-xl text-gray-900">Supplier Submission Instructions</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-6 space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="bg-white p-4 rounded-lg border border-teal-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <ExternalLink className="h-5 w-5 text-teal-600" />
+                        <span className="font-semibold text-gray-900">Portal Submission</span>
+                      </div>
+                      <p className="text-sm text-gray-700 mb-3 break-all">
+                        {rfpResponse.rfp_document.submission_instructions.portal_url}
+                      </p>
+                      <Button
+                        onClick={handleCopyPortalUrl}
+                        variant="outline"
+                        size="sm"
+                        className="w-full text-teal-600 border-teal-300 hover:bg-teal-50"
+                      >
+                        {copiedPortalUrl ? (
+                          <>
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="mr-2 h-4 w-4" />
+                            Copy Portal Link
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    <div className="bg-white p-4 rounded-lg border border-teal-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Mail className="h-5 w-5 text-teal-600" />
+                        <span className="font-semibold text-gray-900">Email Alternative</span>
+                      </div>
+                      <p className="text-sm text-gray-700 mb-1">
+                        {rfpResponse.rfp_document.submission_instructions.email_fallback}
+                      </p>
+                      <p className="text-xs text-gray-500">For technical issues with portal</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-lg border border-teal-200">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Calendar className="h-5 w-5 text-teal-600" />
+                      <span className="font-semibold text-gray-900">Submission Deadline</span>
+                    </div>
+                    <p className="text-lg font-bold text-gray-900">
+                      {new Date(rfpResponse.rfp_document.submission_deadline).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        timeZoneName: 'short'
+                      })}
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-lg border border-teal-200">
+                    <div className="flex items-center gap-2 mb-3">
+                      <FileText className="h-5 w-5 text-teal-600" />
+                      <span className="font-semibold text-gray-900">Required Documents</span>
+                    </div>
+                    <ul className="space-y-2">
+                      {rfpResponse.rfp_document.submission_instructions.required_documents.map((doc, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
+                          <CheckCircle className="h-4 w-4 text-teal-600 mt-0.5 flex-shrink-0" />
+                          <span>{doc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 pt-3 border-t border-gray-200">
+                      <p className="text-xs text-gray-600">
+                        <strong>Accepted Formats:</strong> {rfpResponse.rfp_document.submission_instructions.accepted_formats.join(', ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-lg border border-teal-200">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Info className="h-5 w-5 text-teal-600" />
+                      <span className="font-semibold text-gray-900">Questions & Support</span>
+                    </div>
+                    <div className="space-y-2 text-sm text-gray-700">
+                      <div className="flex items-start gap-2">
+                        <UserCircle className="h-4 w-4 text-gray-500 mt-0.5" />
+                        <div>
+                          <div className="font-medium">{rfpResponse.rfp_document.submission_instructions.contact_person}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Mail className="h-4 w-4 text-gray-500 mt-0.5" />
+                        <div>{rfpResponse.rfp_document.submission_instructions.contact_email}</div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Phone className="h-4 w-4 text-gray-500 mt-0.5" />
+                        <div>{rfpResponse.rfp_document.submission_instructions.contact_phone}</div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {rfpResponse && (
               <Card className="border-gray-200">
                 <CardHeader className="border-b border-gray-200 bg-white">
@@ -1991,13 +2152,69 @@ export default function Home() {
                 <Card className="border-teal-200 bg-teal-50">
                   <CardContent className="p-4">
                     {currentRoleConfig.permissions.approveRFP ? (
-                      <Button
-                        onClick={handleApproveRFP}
-                        className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-                      >
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Approve & Publish RFP
-                      </Button>
+                      <>
+                        <Button
+                          onClick={handleApproveRFP}
+                          className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                        >
+                          <CheckCircle className="mr-2 h-4 w-4" />
+                          Approve & Publish RFP
+                        </Button>
+                        {showPublishSuccess && rfpResponse?.rfp_document.submission_instructions && (
+                          <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                            <div className="flex items-center gap-2 mb-3">
+                              <CheckCircle className="h-5 w-5 text-green-600" />
+                              <span className="font-semibold text-green-900">RFP Published Successfully</span>
+                            </div>
+                            <div className="space-y-2 text-sm text-green-800">
+                              <p>
+                                <strong>Suppliers can submit bids at:</strong>
+                              </p>
+                              <p className="font-mono text-xs bg-white p-2 rounded border border-green-200 break-all">
+                                {rfpResponse.rfp_document.submission_instructions.portal_url}
+                              </p>
+                              <p>
+                                <strong>Submission deadline:</strong>{' '}
+                                {new Date(rfpResponse.rfp_document.submission_deadline).toLocaleDateString('en-US', {
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </p>
+                              <div className="flex gap-2 mt-3">
+                                <Button
+                                  onClick={handleCopyPortalUrl}
+                                  variant="outline"
+                                  size="sm"
+                                  className="flex-1 text-green-700 border-green-300 hover:bg-green-100"
+                                >
+                                  {copiedPortalUrl ? (
+                                    <>
+                                      <CheckCircle className="mr-2 h-4 w-4" />
+                                      Copied!
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="mr-2 h-4 w-4" />
+                                      Copy Link
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="flex-1 text-green-700 border-green-300 hover:bg-green-100"
+                                >
+                                  <Mail className="mr-2 h-4 w-4" />
+                                  Send Notifications
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </>
                     ) : (
                       <div className="text-center py-4">
                         <div className="flex items-center gap-2 text-gray-600 mb-2">
@@ -2047,6 +2264,72 @@ export default function Home() {
       {activeEvent && <StageProgressStepper currentStage={activeEvent.currentStage} />}
 
       <div className="container mx-auto px-6 py-8">
+        {rfpPublished && rfpResponse?.rfp_document.submission_instructions && (
+          <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-teal-50 mb-6">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Info className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex-1 space-y-2">
+                  <p className="font-semibold text-gray-900">
+                    RFP published on {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </p>
+                  <p className="text-sm text-gray-700">
+                    Suppliers can submit bids via the{' '}
+                    <a
+                      href={rfpResponse.rfp_document.submission_instructions.portal_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-800 underline font-medium"
+                    >
+                      procurement portal
+                    </a>
+                    {' '}or by email to{' '}
+                    <span className="font-medium">{rfpResponse.rfp_document.submission_instructions.email_fallback}</span>.
+                    Upload received bids below or they will appear automatically if submitted through the portal.
+                  </p>
+                  <div className="flex items-center gap-4 text-sm">
+                    <div className="flex items-center gap-1 text-gray-700">
+                      <Calendar className="h-4 w-4 text-teal-600" />
+                      <span>
+                        Deadline:{' '}
+                        <strong>
+                          {new Date(rfpResponse.rfp_document.submission_deadline).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </strong>
+                      </span>
+                    </div>
+                    <Button
+                      onClick={handleCopyPortalUrl}
+                      variant="outline"
+                      size="sm"
+                      className="text-blue-600 border-blue-300 hover:bg-blue-100"
+                    >
+                      {copiedPortalUrl ? (
+                        <>
+                          <CheckCircle className="mr-2 h-4 w-4" />
+                          Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="mr-2 h-4 w-4" />
+                          Copy Portal Link
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <Card className="border-gray-200">
