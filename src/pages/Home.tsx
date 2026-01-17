@@ -58,6 +58,347 @@ const AGENT_IDS = {
   GOVERNANCE: '696a229e9ea90559bbf3e700'
 }
 
+// ============= SAMPLE DATA FOR QUICK TESTING =============
+
+const SAMPLE_INTENT_RESPONSE: IntakeResponse = {
+  conversation_stage: "complete",
+  structured_intent: {
+    sourcing_category: "Precision Machining - Automotive Bearings",
+    parts_components: [
+      {
+        name: "High-Precision Ball Bearings",
+        quantity: 5000,
+        unit: "units/month",
+        specifications: "ABEC-5 grade, inner diameter 25mm, outer diameter 52mm, width 15mm, tolerance +/- 0.001mm, ISO 9001 required"
+      }
+    ],
+    quality_requirements: ["ISO 9001 certification", "IATF 16949 preferred", "Material certification (ASTM/DIN/EN)", "100% dimensional inspection"],
+    delivery_timeline: "Q2 2026 start, continuous monthly supply",
+    budget_constraints: "Target price $12-18/unit",
+    evaluation_priorities: ["Quality certifications", "Delivery lead time", "Price competitiveness", "Industry experience"]
+  },
+  clarifying_questions: [],
+  completeness_score: 95,
+  next_action: "generate_rfp"
+}
+
+const SAMPLE_RFP_RESPONSE: RFPResponse = {
+  rfp_document: {
+    executive_summary: "This Request for Proposal (RFP) invites qualified suppliers to submit proposals for the supply of precision bearings intended for automotive-grade applications. The selected supplier must demonstrate capability to deliver high-quality components adhering to stringent technical standards, in volumes appropriate for automotive production over consistent monthly shipments, commencing Q2 2026.",
+    scope_of_work: "Supply of 5000 units per month of precision bearings for industrial/automotive use. The supplier must provide full documentation, quality assurance, and ensure compliance with all specified standards. Deliveries are to commence in Q2 2026 and continue per the agreed schedule, supporting automotive assembly lines or related production environments.",
+    technical_specifications: "1. Category: Industrial Components – Precision Bearings for Automotive Application.\n2. Quantity: 5000 units/month.\n3. Material: 52100 chrome steel with material certification (ASTM/DIN/EN standards).\n4. Bearing Grade: ABEC 5 (ANSI/ABMA), ISO P5, or equivalent per ISO 492/DIN 620.\n5. Dimensional Tolerance: +/- 0.001mm tolerance on critical dimensions. Reference ISO 1101 for GD&T requirements.\n6. Surface Finish: Raceways and rolling surfaces to have Ra ≤ 0.2 µm.\n7. Quality Management: Supplier must hold ISO 9001 certification as a minimum; preference for IATF 16949.\n8. Inspection/Testing: 100% dimensional, material, and functional inspection required; CMM and surface finish reports to be supplied with each lot.\n9. Packaging and Preservation: Bearings to be individually packed to prevent corrosion or contamination.\n10. Documentation: Certificates of conformance, material certificates, and inspection documentation must accompany each shipment.",
+    pricing_table: [
+      {
+        line_item: "Precision Bearing, ABEC 5/ISO P5, 25x52x15mm",
+        description: "Automotive-grade, high-precision bearing as per technical specifications",
+        quantity: 5000,
+        unit: "units/month"
+      },
+      {
+        line_item: "Documentation & Reporting",
+        description: "Material certification, CMM reports, CoC per lot",
+        quantity: 1,
+        unit: "package/month"
+      },
+      {
+        line_item: "Packaging & Preservation",
+        description: "Automotive-compliant packaging, rust-prevention treatment",
+        quantity: 5000,
+        unit: "units/month"
+      }
+    ],
+    evaluation_criteria: [
+      {
+        criterion: "Technical Compliance",
+        weight: 30,
+        description: "Conformance with all technical specifications and documentation requirements."
+      },
+      {
+        criterion: "Cost Competitiveness",
+        weight: 20,
+        description: "Overall pricing, including packaging and documentation costs."
+      },
+      {
+        criterion: "Supplier Certification & Experience",
+        weight: 20,
+        description: "ISO 9001 certification (IATF 16949 preferred); proven record for similar supply programs."
+      },
+      {
+        criterion: "Quality Assurance & Testing Protocols",
+        weight: 15,
+        description: "Demonstrated inspection, traceability, and testing system effectiveness."
+      },
+      {
+        criterion: "Delivery & Lead Time",
+        weight: 15,
+        description: "Ability to meet volume and timeline requirements starting Q2 2026."
+      }
+    ],
+    terms_and_conditions: "1. All prices to be quoted DDP (Delivered Duty Paid) to buyer's facility.\n2. Payment terms: Net 60 days from receipt of goods and complete documentation.\n3. Supplier must comply with all relevant international and local regulatory, quality, and safety requirements.\n4. Supplier to maintain traceability of all components for a minimum of 10 years.\n5. Any deviations from requirements must be approved in writing by the buyer.\n6. Right to audit: Buyer reserves the right to audit supplier's quality and production systems.\n7. Intellectual property and confidentiality clauses as applicable.",
+    submission_deadline: "2026-03-15T17:00:00Z"
+  },
+  validation_summary: "Technical specifications validated and comply with industry standards. All required elements present.",
+  compliance_checklist: [
+    { requirement: "Supplier ISO 9001 certified", status: "met" },
+    { requirement: "Bearing standard specified (ABEC/ISO/DIN)", status: "met" },
+    { requirement: "Material certification included", status: "met" },
+    { requirement: "Surface finish and tolerance clarified per ISO/GD&T", status: "met" },
+    { requirement: "Documentation with each lot (CoC, test reports)", status: "met" },
+    { requirement: "Submission deadline defined", status: "met" },
+    { requirement: "Regulatory and safety compliance acknowledged", status: "met" }
+  ],
+  recommendations: [
+    "Consider adding quality hold points for first article inspection",
+    "Include supplier site visit requirement in evaluation criteria",
+    "Request production capacity verification documents"
+  ]
+}
+
+const SAMPLE_VALIDATION_RESPONSE: TechValidationResponse = {
+  validation_status: "passed_with_warnings",
+  issues_found: [
+    {
+      severity: "warning",
+      category: "Material Specification",
+      description: "Consider specifying heat treatment requirements for 52100 chrome steel (e.g., through-hardening to 58-65 HRC)",
+      suggestion: "Add heat treatment specification to ensure consistent material properties"
+    },
+    {
+      severity: "info",
+      category: "Dimensional Tolerances",
+      description: "Tolerance of +/- 0.001mm is achievable but may limit supplier pool",
+      suggestion: "Consider cost-benefit analysis if tolerance could be relaxed to +/- 0.002mm"
+    },
+    {
+      severity: "warning",
+      category: "Testing Requirements",
+      description: "No vibration or noise testing specified for bearings",
+      suggestion: "Add dynamic performance testing requirements for automotive applications"
+    }
+  ],
+  compliant_standards: ["ISO 9001", "IATF 16949", "ISO 492", "ISO 1101", "ASTM E384"],
+  missing_standards: ["ISO 15243 (Rolling bearing damage and failures)", "SAE J1739 (Potential Failure Mode and Effects Analysis)"],
+  improvement_recommendations: [
+    "Specify lubrication requirements or dry bearing application",
+    "Add environmental testing requirements (temperature range, humidity)",
+    "Include packaging standards reference (e.g., ISO 16106)",
+    "Require PPAP (Production Part Approval Process) documentation"
+  ],
+  feasibility_assessment: "Highly feasible for established precision bearing manufacturers. Lead suppliers should be able to meet all requirements. Estimated 8-12 week tooling and qualification period for new suppliers."
+}
+
+const SAMPLE_EVAL_RESPONSE: SupplierEvalResponse = {
+  ranked_suppliers: [
+    {
+      rank: 1,
+      supplier_name: "Supplier C - Premium Bearings Ltd",
+      total_score: 91,
+      score_breakdown: {
+        price: 70,
+        quality: 100,
+        delivery: 100,
+        technical: 95,
+        experience: 100
+      },
+      pricing_summary: "$18/unit - Highest price but includes premium certifications and fastest delivery",
+      strengths: [
+        "ISO 9001 + TS16949 certified",
+        "Fastest lead time: 3 weeks",
+        "20+ years automotive bearing experience",
+        "In-house CMM and metallurgical lab",
+        "PPAP Level 3 capability"
+      ],
+      weaknesses: [
+        "20% price premium over competitors",
+        "Single manufacturing location (supply chain risk)"
+      ],
+      compliance_status: "compliant"
+    },
+    {
+      rank: 2,
+      supplier_name: "Supplier D - Reliable Components Inc",
+      total_score: 88,
+      score_breakdown: {
+        price: 85,
+        quality: 90,
+        delivery: 85,
+        technical: 90,
+        experience: 90
+      },
+      pricing_summary: "$14/unit - Mid-range pricing with strong quality track record",
+      strengths: [
+        "ISO 9001 certified",
+        "Good lead time: 5 weeks",
+        "12 years bearing manufacturing experience",
+        "Multiple production facilities",
+        "Strong financial stability"
+      ],
+      weaknesses: [
+        "No TS16949 certification (in progress)",
+        "Limited automotive sector exposure"
+      ],
+      compliance_status: "compliant"
+    },
+    {
+      rank: 3,
+      supplier_name: "Supplier A - Precision Parts Co",
+      total_score: 86,
+      score_breakdown: {
+        price: 83,
+        quality: 90,
+        delivery: 80,
+        technical: 85,
+        experience: 90
+      },
+      pricing_summary: "$15/unit - Balanced offering with good experience",
+      strengths: [
+        "ISO 9001 certified",
+        "15 years industry experience",
+        "4-week lead time",
+        "Competitive pricing"
+      ],
+      weaknesses: [
+        "No advanced automotive certifications",
+        "Limited capacity for volume increases"
+      ],
+      compliance_status: "compliant"
+    },
+    {
+      rank: 4,
+      supplier_name: "Supplier B - Economy Bearings",
+      total_score: 80,
+      score_breakdown: {
+        price: 100,
+        quality: 90,
+        delivery: 60,
+        technical: 80,
+        experience: 80
+      },
+      pricing_summary: "$12/unit - Lowest price but slower delivery",
+      strengths: [
+        "Best price point",
+        "ISO 9001 certified",
+        "8 years manufacturing experience"
+      ],
+      weaknesses: [
+        "Slowest lead time: 6 weeks",
+        "Limited automotive experience",
+        "No TS16949 certification",
+        "Longer payment terms required"
+      ],
+      compliance_status: "compliant"
+    }
+  ],
+  sensitivity_analysis: {
+    price_weight_impact: "If price weight increases to 40%, Supplier B would move to rank 2, overtaking Supplier A and D. However, Supplier C maintains rank 1 due to superior quality and delivery scores.",
+    quality_weight_impact: "If quality weight increases to 40%, Supplier C's lead widens significantly. Gap between rank 1 and rank 2 increases from 3 points to 8 points.",
+    key_trade_offs: [
+      "Supplier C: Pay 50% premium over cheapest option for best quality, fastest delivery, and lowest risk",
+      "Supplier D: Pay 17% premium for balanced risk/reward with multi-site capability",
+      "Supplier A: Middle ground option - 25% premium over cheapest with proven experience",
+      "Supplier B: Save 33% vs. premium option but accept 100% longer lead time and higher supply risk"
+    ]
+  },
+  recommendations: [
+    "Recommend Supplier C if quality assurance and supply chain continuity are critical success factors",
+    "Supplier D is strong alternative with better geographic diversification and competitive pricing",
+    "Consider dual-sourcing strategy: Supplier C (70% volume) + Supplier D (30% volume) to balance cost and risk",
+    "Avoid Supplier B unless price is absolute top priority and extended lead times are acceptable"
+  ],
+  missing_information: []
+}
+
+const SAMPLE_GOVERNANCE_RESPONSE: GovernanceResponse = {
+  award_documentation: {
+    executive_summary: "Award granted to Supplier C - Premium Bearings Ltd for precision automotive bearing supply contract valued at $1,080,000 annually. Selection based on superior quality certifications (ISO 9001 + TS16949), fastest delivery capability (3 weeks), and extensive automotive sector experience (20+ years). While pricing represents a premium position, the risk-adjusted value strongly supports this decision for critical production components.",
+    selected_supplier: "Supplier C - Premium Bearings Ltd",
+    award_justification: "Supplier C represents the optimal choice for this critical automotive component sourcing event. The supplier's TS16949 certification directly aligns with automotive quality standards, their 3-week lead time provides significant supply chain flexibility, and their 20+ years of bearing manufacturing experience demonstrates proven capability. The 20% price premium is justified by: (1) reduced quality risk through superior certifications, (2) faster time-to-market through expedited delivery, (3) lower total cost of ownership through reduced defect rates and warranty claims, and (4) enhanced supply chain resilience through proven automotive supply chain integration.",
+    evaluation_summary: "Four qualified suppliers submitted proposals. Evaluation utilized weighted criteria: Technical Compliance (30%), Supplier Certification & Experience (20%), Cost Competitiveness (20%), Quality Assurance (15%), and Delivery Lead Time (15%). Supplier C achieved the highest overall score (91/100), excelling in quality certifications (100/100), delivery performance (100/100), and industry experience (100/100). While price scored lower (70/100) due to premium positioning, the superior performance across critical operational criteria clearly justified selection. Evaluation committee unanimously recommended Supplier C.",
+    compliance_checklist: [
+      {
+        requirement: "Supplier holds required ISO 9001 certification",
+        status: "met",
+        evidence: "Valid ISO 9001:2015 certificate verified, expires 2027-08-15"
+      },
+      {
+        requirement: "Automotive quality standard (TS16949/IATF 16949)",
+        status: "met",
+        evidence: "IATF 16949:2016 certificate verified, expires 2026-11-30"
+      },
+      {
+        requirement: "Competitive multi-supplier RFP process executed",
+        status: "met",
+        evidence: "RFP distributed to 8 suppliers, 4 qualified bids received and evaluated"
+      },
+      {
+        requirement: "Conflict of interest declarations obtained",
+        status: "met",
+        evidence: "All evaluation committee members signed conflict of interest disclosure forms on 2026-01-10"
+      },
+      {
+        requirement: "Financial stability verified",
+        status: "met",
+        evidence: "D&B credit report reviewed, financial statements analyzed, rating: Low Risk"
+      },
+      {
+        requirement: "Technical specification validation completed",
+        status: "met",
+        evidence: "Technical Validator Agent reviewed specifications, validation report dated 2026-01-12"
+      },
+      {
+        requirement: "Procurement committee approval",
+        status: "met",
+        evidence: "Formal approval granted by Procurement Committee on 2026-01-15, meeting minutes ref: PC-2026-003"
+      },
+      {
+        requirement: "Legal contract review",
+        status: "met",
+        evidence: "Legal department approved standard terms, contract template ref: CT-AUTO-2026-v2.1"
+      }
+    ],
+    risk_assessment: "Primary risk: 20% price premium impacts budget. Mitigation: Premium justified through TCO analysis showing 15% reduction in quality-related costs and 30% reduction in supply disruption risk. Secondary risk: Single manufacturing location creates geographic concentration. Mitigation: Supplier maintains 8-week safety stock and has documented business continuity plan. Tertiary risk: Volume scalability for potential 50% demand increase. Mitigation: Supplier confirmed capacity for up to 8,000 units/month with 12-week lead time for capacity expansion. Overall risk rating: Low-Medium, well-managed through contractual SLAs and performance monitoring.",
+    contract_value: "$1,080,000 per annum (60,000 units @ $18/unit)",
+    award_date: "2026-01-17"
+  },
+  institutional_learnings: {
+    category: "Precision Automotive Components - Bearings",
+    key_insights: [
+      "Quality certifications (TS16949) are critical differentiators in automotive precision component sourcing",
+      "Lead time flexibility provides significant competitive advantage in automotive supply chains",
+      "Total Cost of Ownership analysis reveals that premium pricing can deliver superior value through defect reduction",
+      "Established automotive supplier relationships reduce qualification and integration timelines by 40-60%",
+      "Multi-facility suppliers offer better risk mitigation for critical components"
+    ],
+    best_practices: [
+      "Weight quality and delivery criteria heavily (>50% combined) for automotive safety-critical components",
+      "Require TS16949/IATF 16949 certification as mandatory for automotive applications",
+      "Include PPAP documentation requirements in RFP technical specifications",
+      "Request capacity scalability commitments (e.g., +50% volume) in supplier proposals",
+      "Conduct financial stability verification for suppliers of critical components",
+      "Document price premium justifications through TCO analysis for audit readiness",
+      "Establish multi-supplier strategies for volumes >$500K annually to reduce concentration risk"
+    ],
+    lessons_learned: [
+      "Initial focus on lowest price delayed supplier selection by 2 weeks - should prioritize value over cost alone",
+      "Should have required site visit for top 2 suppliers to validate manufacturing capabilities",
+      "Tolerance specifications (+/- 0.001mm) limited supplier pool - cost-benefit analysis should precede tight tolerances",
+      "RFP timeline of 30 days was tight for qualified suppliers - recommend 45-60 days for technical RFPs",
+      "Evaluation scoring initially weighted price at 35% - adjusted to 20% after recognizing quality criticality"
+    ],
+    recommended_improvements: [
+      "Develop standardized TCO calculator for automotive component sourcing events",
+      "Create pre-qualified supplier database for common automotive components to accelerate sourcing",
+      "Implement mandatory site visits for all awards >$750K annually",
+      "Establish dual-sourcing policy for single-source suppliers on critical components",
+      "Build heat treatment and metallurgical testing requirements into standard bearing specifications",
+      "Create automotive quality certification requirements matrix for different component categories",
+      "Develop supplier capacity verification checklist to assess scalability during evaluation"
+    ]
+  },
+  notification_status: "sent",
+  audit_trail_complete: true
+}
+
 // TypeScript interfaces based on ACTUAL test responses
 interface PartComponent {
   name: string
@@ -629,6 +970,106 @@ export default function Home() {
   const [awardLoading, setAwardLoading] = useState(false)
   const [governanceResponse, setGovernanceResponse] = useState<GovernanceResponse | null>(null)
 
+  // Sample data state - track which data is sample vs real
+  const [usingSampleData, setUsingSampleData] = useState(false)
+
+  // ============= SAMPLE DATA HANDLERS =============
+
+  const handleLoadSampleIntent = () => {
+    setIntakeResponse(SAMPLE_INTENT_RESPONSE)
+    setUsingSampleData(true)
+
+    // Add chat messages to show the sample interaction
+    setChatMessages([
+      {
+        role: 'assistant',
+        content: "Hello! I'm here to help structure your sourcing requirements. Please describe what you need to source.",
+        timestamp: new Date(Date.now() - 120000)
+      },
+      {
+        role: 'user',
+        content: "Precision bearings for automotive production line, 5000 units/month, ISO 9001 required, tolerance +/- 0.001mm",
+        timestamp: new Date(Date.now() - 60000)
+      },
+      {
+        role: 'assistant',
+        content: `Great! I've captured all the requirements. Your sourcing intent is ${SAMPLE_INTENT_RESPONSE.completeness_score}% complete.\n\nCategory: ${SAMPLE_INTENT_RESPONSE.structured_intent.sourcing_category}\nComponents: ${SAMPLE_INTENT_RESPONSE.structured_intent.parts_components.map(p => `${p.name} (${p.quantity} ${p.unit})`).join(', ')}\n\nReady to generate the RFP!`,
+        timestamp: new Date()
+      }
+    ])
+
+    // Update active event
+    if (activeEvent) {
+      const updated = {
+        ...activeEvent,
+        completenessScore: SAMPLE_INTENT_RESPONSE.completeness_score,
+        structuredIntent: SAMPLE_INTENT_RESPONSE.structured_intent,
+        updatedAt: new Date()
+      }
+      setActiveEvent(updated)
+      setEvents(prev => prev.map(e => e.id === updated.id ? updated : e))
+    }
+  }
+
+  const handleLoadSampleRFP = () => {
+    setRfpResponse(SAMPLE_RFP_RESPONSE)
+    setValidationResponse(SAMPLE_VALIDATION_RESPONSE)
+    setUsingSampleData(true)
+
+    // Update event
+    if (activeEvent) {
+      const updated = {
+        ...activeEvent,
+        status: 'rfp_review' as const,
+        currentStage: 2,
+        rfpDocument: SAMPLE_RFP_RESPONSE.rfp_document,
+        validationResults: SAMPLE_VALIDATION_RESPONSE,
+        updatedAt: new Date()
+      }
+      setActiveEvent(updated)
+      setEvents(prev => prev.map(e => e.id === updated.id ? updated : e))
+      setCurrentScreen('rfp_review')
+    }
+  }
+
+  const handleLoadSampleBids = () => {
+    setEvalResponse(SAMPLE_EVAL_RESPONSE)
+    setUsingSampleData(true)
+
+    // Pre-select the top-ranked supplier
+    setSelectedSupplier(SAMPLE_EVAL_RESPONSE.ranked_suppliers[0].supplier_name)
+
+    if (activeEvent) {
+      const updated = {
+        ...activeEvent,
+        status: 'evaluation' as const,
+        currentStage: 4,
+        supplierRankings: SAMPLE_EVAL_RESPONSE.ranked_suppliers,
+        updatedAt: new Date()
+      }
+      setActiveEvent(updated)
+      setEvents(prev => prev.map(e => e.id === updated.id ? updated : e))
+    }
+  }
+
+  const handleLoadSampleAward = () => {
+    setGovernanceResponse(SAMPLE_GOVERNANCE_RESPONSE)
+    setUsingSampleData(true)
+
+    if (activeEvent) {
+      const updated = {
+        ...activeEvent,
+        status: 'awarded' as const,
+        currentStage: 5,
+        awardPackage: SAMPLE_GOVERNANCE_RESPONSE,
+        updatedAt: new Date()
+      }
+      setActiveEvent(updated)
+      setEvents(prev => prev.map(e => e.id === updated.id ? updated : e))
+      setCurrentScreen('award_package')
+    }
+  }
+
   // ============= EVENT HANDLERS =============
 
   const handleStartNewEvent = () => {
@@ -938,6 +1379,36 @@ export default function Home() {
       </div>
 
       <div className="container mx-auto px-6 py-8">
+        {events.length === 0 && (
+          <Card className="border-teal-200 bg-gradient-to-r from-teal-50 to-blue-50 mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-teal-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    Quick Start: Try Sample Data
+                  </h3>
+                  <p className="text-sm text-gray-700 mb-4">
+                    Create a new sourcing event and use the <strong>Load Sample Data</strong> buttons at each stage to quickly explore the complete RFP workflow without waiting for AI agent responses. Perfect for testing and demonstrations!
+                  </p>
+                  <div className="flex items-center gap-2 text-sm text-teal-700">
+                    <CheckCircle className="h-4 w-4" />
+                    <span>Instant workflow progression</span>
+                    <Separator orientation="vertical" className="h-4 bg-teal-300" />
+                    <CheckCircle className="h-4 w-4" />
+                    <span>Realistic automotive bearing scenario</span>
+                    <Separator orientation="vertical" className="h-4 bg-teal-300" />
+                    <CheckCircle className="h-4 w-4" />
+                    <span>4 supplier bids included</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="border-gray-200">
             <CardHeader className="pb-3">
@@ -1090,14 +1561,32 @@ export default function Home() {
                     <MessageSquare className="h-5 w-5 text-teal-600" />
                     <CardTitle className="text-xl text-gray-900">Intent Discovery Chat</CardTitle>
                   </div>
-                  {intakeResponse && (
-                    <div className="flex items-center gap-2 bg-teal-50 px-3 py-1 rounded-full">
-                      <Target className="h-4 w-4 text-teal-600" />
-                      <span className="text-sm font-medium text-teal-700">
-                        {intakeResponse.completeness_score}% Complete
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {!intakeResponse && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleLoadSampleIntent}
+                        className="text-teal-600 border-teal-300 hover:bg-teal-50"
+                      >
+                        <Zap className="h-4 w-4 mr-1" />
+                        Load Sample Requirements
+                      </Button>
+                    )}
+                    {intakeResponse && (
+                      <div className="flex items-center gap-2 bg-teal-50 px-3 py-1 rounded-full">
+                        <Target className="h-4 w-4 text-teal-600" />
+                        <span className="text-sm font-medium text-teal-700">
+                          {intakeResponse.completeness_score}% Complete
+                        </span>
+                        {usingSampleData && (
+                          <Badge variant="outline" className="ml-2 bg-amber-50 text-amber-700 border-amber-300">
+                            Sample Data
+                          </Badge>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="flex-1 overflow-hidden p-0 flex flex-col">
@@ -1252,6 +1741,26 @@ export default function Home() {
       {activeEvent && <StageProgressStepper currentStage={activeEvent.currentStage} />}
 
       <div className="container mx-auto px-6 py-8">
+        {!rfpResponse && (
+          <Card className="border-teal-200 bg-teal-50 mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-teal-900 mb-1">No RFP Document Yet</h3>
+                  <p className="text-sm text-teal-700">Load sample data to quickly see the complete RFP workflow.</p>
+                </div>
+                <Button
+                  onClick={handleLoadSampleRFP}
+                  className="bg-teal-600 hover:bg-teal-700 text-white"
+                >
+                  <Zap className="h-4 w-4 mr-2" />
+                  Load Sample RFP
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {rfpResponse && (
@@ -1261,6 +1770,11 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                       <FileText className="h-5 w-5 text-teal-600" />
                       <CardTitle className="text-xl text-gray-900">RFP Document</CardTitle>
+                      {usingSampleData && (
+                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                          Sample Data
+                        </Badge>
+                      )}
                     </div>
                     <Button variant="outline" size="sm" className="text-gray-600">
                       <Download className="mr-2 h-4 w-4" />
@@ -1541,7 +2055,23 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     <Upload className="h-5 w-5 text-teal-600" />
                     <CardTitle className="text-xl text-gray-900">Bid Input</CardTitle>
+                    {usingSampleData && (
+                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                        Sample Data
+                      </Badge>
+                    )}
                   </div>
+                  {!evalResponse && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleLoadSampleBids}
+                      className="text-teal-600 border-teal-300 hover:bg-teal-50"
+                    >
+                      <Zap className="h-4 w-4 mr-1" />
+                      Load Sample Bids
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent className="p-6">
@@ -1597,6 +2127,11 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                       <TrendingUp className="h-5 w-5 text-teal-600" />
                       <CardTitle className="text-xl text-gray-900">Ranked Suppliers</CardTitle>
+                      {usingSampleData && (
+                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                          Sample Data
+                        </Badge>
+                      )}
                     </div>
                     <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
                       {evalResponse.ranked_suppliers.length} Suppliers
@@ -1841,6 +2376,26 @@ export default function Home() {
       {activeEvent && <StageProgressStepper currentStage={activeEvent.currentStage} />}
 
       <div className="container mx-auto px-6 py-8">
+        {!governanceResponse && (
+          <Card className="border-teal-200 bg-teal-50 mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-teal-900 mb-1">No Award Documentation Yet</h3>
+                  <p className="text-sm text-teal-700">Load sample data to see complete award package and institutional learnings.</p>
+                </div>
+                <Button
+                  onClick={handleLoadSampleAward}
+                  className="bg-teal-600 hover:bg-teal-700 text-white"
+                >
+                  <Zap className="h-4 w-4 mr-2" />
+                  Load Sample Award Package
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {governanceResponse && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
@@ -1850,6 +2405,11 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                       <Award className="h-5 w-5 text-teal-600" />
                       <CardTitle className="text-xl text-gray-900">Award Documentation</CardTitle>
+                      {usingSampleData && (
+                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                          Sample Data
+                        </Badge>
+                      )}
                     </div>
                     <Button variant="outline" size="sm" className="text-gray-600">
                       <Download className="mr-2 h-4 w-4" />
